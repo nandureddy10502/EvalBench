@@ -1,8 +1,8 @@
 from datetime import datetime
-from typing import Optional
+from typing import Literal, Optional
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class AssertionsConfig(BaseModel):
@@ -91,3 +91,90 @@ class HealthResponse(BaseModel):
 
     status: str
     db: str
+
+
+class EvalRunStreamRequest(BaseModel):
+    """Request body to launch a live streaming evaluation run."""
+
+    suite_id: UUID
+    prompt_text: str = Field(..., min_length=1)
+    label: str = Field(default="Eval Run", min_length=1, max_length=200)
+    model_name: Optional[str] = Field(default=None, max_length=100)
+
+    @field_validator("prompt_text", "label")
+    @classmethod
+    def strip_non_empty(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Field cannot be empty or whitespace only.")
+        return cleaned
+
+
+class EvalResultDetail(BaseModel):
+    """Serialized per-case evaluation result joined with test case metadata."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    run_id: UUID
+    case_id: UUID
+    case_name: str
+    output_text: str
+    deterministic_passed: bool
+    assertion_errors: list[str]
+    judge_score: int
+    judge_reason: str
+    passed: bool
+    latency_ms: int
+
+
+class EvalRunDetail(EvalRunSummary):
+    """Full run details including all per-case evaluation results."""
+
+    results: list[EvalResultDetail]
+
+
+class CompareCaseSnapshot(BaseModel):
+    """Single run's outcome for a specific test case in a comparison diff."""
+
+    output_text: str
+    deterministic_passed: bool
+    assertion_errors: list[str]
+    judge_score: int
+    judge_reason: str
+    passed: bool
+    latency_ms: int
+
+
+DiffStatus = Literal["FIXED", "REGRESSION", "PASS", "FAIL"]
+
+
+class CompareCaseDiff(BaseModel):
+    """Side-by-side comparison diff for a single test case."""
+
+    case_id: UUID
+    case_name: str
+    diff_status: DiffStatus
+    latency_delta_ms: Optional[int] = None
+    baseline: Optional[CompareCaseSnapshot] = None
+    candidate: Optional[CompareCaseSnapshot] = None
+
+
+class CompareSummaryCounts(BaseModel):
+    """Aggregate diff counts across all compared test cases."""
+
+    fixed: int
+    regressions: int
+    passed: int
+    failed: int
+
+
+class RunComparisonResponse(BaseModel):
+    """Response contract for GET /api/runs/compare."""
+
+    baseline_run: EvalRunSummary
+    candidate_run: EvalRunSummary
+    pass_rate_delta: float
+    avg_latency_delta_ms: int
+    summary: CompareSummaryCounts
+    cases: list[CompareCaseDiff]

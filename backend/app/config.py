@@ -17,6 +17,7 @@ class Settings(BaseSettings):
 
     DATABASE_URL: str = ""
     GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
     DEMO_RATE_LIMIT_PER_HOUR: int = 5
 
