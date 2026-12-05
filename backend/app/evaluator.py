@@ -104,27 +104,48 @@ def _sanitize_error_message(exc: Exception, api_key: str) -> str:
     return msg[:220]
 
 
-def _is_rate_limit_error(exc: Exception) -> bool:
-    """Return True when an exception represents HTTP 429 / Gemini RESOURCE_EXHAUSTED."""
+RETRYABLE_STATUS_CODES = {429, 500, 503}
+
+
+def _is_retryable_gemini_error(exc: Exception) -> bool:
+    """
+    Return True when an exception represents a transient Gemini error:
+    HTTP 429 (RESOURCE_EXHAUSTED), HTTP 503 (UNAVAILABLE), or HTTP 500 (ServerError / INTERNAL).
+    """
     status_code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
-    if status_code == 429:
+    if status_code in RETRYABLE_STATUS_CODES:
+        return True
+    if type(exc).__name__ == "ServerError":
         return True
     text = str(exc).upper()
-    return "429" in text or "RESOURCE_EXHAUSTED" in text or "RATE_LIMIT" in text
+    return any(
+        marker in text
+        for marker in (
+            "429",
+            "503",
+            "500",
+            "RESOURCE_EXHAUSTED",
+            "RATE_LIMIT",
+            "UNAVAILABLE",
+            "OVERLOADED",
+            "SERVERERROR",
+            "INTERNAL",
+        )
+    )
 
 
-async def _call_with_429_backoff(
+async def _call_with_backoff(
     fn: Callable[[], Awaitable[T]],
     max_attempts: int = MAX_RETRY_ATTEMPTS,
 ) -> T:
-    """Execute an async Gemini call with exponential backoff retries on HTTP 429 responses."""
+    """Execute an async Gemini call with exponential backoff retries on transient 429/500/503 responses."""
     last_exc: Exception | None = None
     for attempt in range(max_attempts):
         try:
             return await fn()
         except Exception as exc:
             last_exc = exc
-            if not _is_rate_limit_error(exc) or attempt == max_attempts - 1:
+            if not _is_retryable_gemini_error(exc) or attempt == max_attempts - 1:
                 raise
             delay = BASE_BACKOFF_SECONDS * (2**attempt) + random.uniform(0.1, 0.6)
             await asyncio.sleep(delay)
@@ -154,7 +175,7 @@ async def _generate_candidate_response(
         latency_ms = max(1, int((time.perf_counter() - start) * 1000))
         return (response.text or "").strip(), latency_ms
 
-    return await _call_with_429_backoff(_invoke)
+    return await _call_with_backoff(_invoke)
 
 
 async def _judge_response(
@@ -201,7 +222,7 @@ async def _judge_response(
         reason = verdict.reason.strip() or "No rationale provided by judge."
         return JudgeVerdict(score=clamped_score, reason=reason)
 
-    return await _call_with_429_backoff(_invoke)
+    return await _call_with_backoff(_invoke)
 
 
 async def evaluate_single_case(
