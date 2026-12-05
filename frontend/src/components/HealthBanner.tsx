@@ -1,4 +1,4 @@
-import { AlertCircle, CheckCircle2, Loader2, RefreshCw } from "lucide-react";
+import { Loader2, RefreshCw } from "lucide-react";
 
 export type HealthState = "checking" | "waking" | "ready";
 
@@ -14,31 +14,31 @@ export function HealthBanner({ state, attempt, onRetry }: HealthBannerProps) {
   return (
     <div
       role="status"
-      className="border-b border-amber-200 bg-amber-50/90 px-4 py-2 text-xs text-amber-900"
+      className="border-b bench-hairline bg-[#19191b] px-6 py-2 text-xs text-[#ededed]"
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
           {state === "waking" ? (
-            <AlertCircle className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+            <span className="h-2 w-2 shrink-0 rounded-full bg-[#e5a93c]" />
           ) : (
-            <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-amber-600" />
+            <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#a1a1a6]" strokeWidth={1.5} />
           )}
-          <span className="font-medium">
+          <span className="font-medium text-[#ededed]">
             {state === "waking"
               ? "Waking up free-tier server…"
               : "Connecting to EvalBench engine…"}
           </span>
-          <span className="hidden text-amber-700 sm:inline">
-            Free-tier Render instances sleep after inactivity. Auto-refreshing once ready
-            {attempt > 1 ? ` (check #${attempt})` : ""}.
+          <span className="hidden text-[#85858b] sm:inline">
+            Render free-tier instances sleep after inactivity — retrying automatically
+            {attempt > 1 ? ` (check ${attempt})` : ""}
           </span>
         </div>
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex items-center gap-1 rounded border border-amber-300 bg-white px-2 py-0.5 text-[11px] font-medium text-amber-900 transition hover:bg-amber-100"
+          className="inline-flex h-7 items-center gap-2 rounded-md border bench-hairline-strong bg-[#232325] px-2 text-xs font-medium text-[#ededed] transition-colors duration-150 ease-bench hover:bg-[#2c2c2f] active:scale-[0.98]"
         >
-          <RefreshCw className="h-3 w-3" />
+          <RefreshCw className="h-4 w-4 text-[#a1a1a6]" strokeWidth={1.5} />
           Retry
         </button>
       </div>
@@ -46,24 +46,24 @@ export function HealthBanner({ state, attempt, onRetry }: HealthBannerProps) {
   );
 }
 
-interface HealthStatusPillProps {
+interface HealthStatusIndicatorProps {
   state: HealthState;
 }
 
-export function HealthStatusPill({ state }: HealthStatusPillProps) {
+export function HealthStatusIndicator({ state }: HealthStatusIndicatorProps) {
   if (state === "ready") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800">
-        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-        Engine Ready
-      </span>
+      <div className="flex items-center gap-2 text-xs text-[#a1a1a6]">
+        <span className="h-2 w-2 shrink-0 rounded-full bg-[#4cc38a]" />
+        <span className="text-[#ededed]">Engine ready</span>
+      </div>
     );
   }
 
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800">
-      <Loader2 className="h-3.5 w-3.5 animate-spin text-amber-600" />
-      Waking Server…
-    </span>
+    <div className="flex items-center gap-2 text-xs text-[#a1a1a6]">
+      <span className="h-2 w-2 shrink-0 rounded-full bg-[#e5a93c]" />
+      <span>Waking server…</span>
+    </div>
   );
 }

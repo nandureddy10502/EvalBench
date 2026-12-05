@@ -24,56 +24,52 @@ export function ByokDrawer({ isOpen, apiKey, onSaveKey, onClose }: ByokDrawerPro
   const hasSavedKey = apiKey.trim().length > 0;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-zinc-950/35 backdrop-blur-[1px]">
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-[2px]">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="byok-drawer-title"
-        className="flex h-full w-full max-w-md flex-col border-l border-zinc-200 bg-white shadow-xl"
+        className="animate-bench-enter flex h-full w-full max-w-md flex-col border-l bench-hairline bg-[#19191b]"
       >
-        <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-4">
+        <div className="flex h-14 items-center justify-between border-b bench-hairline px-6">
           <div className="flex items-center gap-2">
-            <KeyRound className="h-4 w-4 text-zinc-700" />
-            <h3 id="byok-drawer-title" className="text-sm font-semibold text-zinc-950">
-              API Key Settings (BYOK)
+            <KeyRound className="h-4 w-4 text-[#a1a1a6]" strokeWidth={1.5} />
+            <h3 id="byok-drawer-title" className="text-sm font-medium text-[#ededed]">
+              Gemini API key
             </h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700"
-            aria-label="Close drawer"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#85858b] transition-colors duration-150 ease-bench hover:bg-[#232325] hover:text-[#ededed] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#ededed]/40"
+            aria-label="Close settings"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" strokeWidth={1.5} />
           </button>
         </div>
 
-        <div className="flex-1 space-y-5 overflow-y-auto p-5">
-          <div className="rounded-md border border-zinc-200 bg-zinc-50 p-3.5 text-xs text-zinc-700">
-            <div className="flex items-center justify-between">
-              <span className="font-medium text-zinc-900">Active Key Mode</span>
-              {hasSavedKey ? (
-                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-medium text-emerald-800">
-                  BYOK Active
-                </span>
-              ) : (
-                <span className="rounded-full border border-zinc-200 bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-zinc-600">
-                  Hosted Demo (5/hr)
-                </span>
-              )}
+        <div className="flex-1 space-y-6 overflow-y-auto p-6">
+          <div className="rounded-xl border bench-hairline bg-[#141415] p-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-[#a1a1a6]">Active key mode</span>
+              <span className="inline-flex items-center gap-2 font-mono text-xs text-[#ededed]">
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    hasSavedKey ? "bg-[#4cc38a]" : "bg-[#85858b]"
+                  }`}
+                />
+                {hasSavedKey ? "Custom key in memory" : "Hosted demo · 5 runs/hr"}
+              </span>
             </div>
-            <p className="mt-2 leading-relaxed text-zinc-600">
-              By default, EvalBench runs using the hosted Gemini key (rate-limited to 5 runs/hour
-              per IP). Supply your own Google AI Studio key to bypass the hourly demo limit.
+            <p className="mt-3 text-xs leading-5 text-[#a1a1a6]">
+              Hosted runs are capped at 5 evaluations per hour per IP address. Paste a Google AI
+              Studio key below to run without the hourly demo cap.
             </p>
           </div>
 
-          <div>
-            <label
-              htmlFor="byok-api-key"
-              className="mb-1.5 block text-xs font-medium text-zinc-800"
-            >
-              Gemini API Key
+          <div className="space-y-2">
+            <label htmlFor="byok-api-key" className="block text-xs font-medium text-[#a1a1a6]">
+              Your Gemini API key
             </label>
             <div className="relative">
               <input
@@ -81,39 +77,43 @@ export function ByokDrawer({ isOpen, apiKey, onSaveKey, onClose }: ByokDrawerPro
                 type={showKey ? "text" : "password"}
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
-                placeholder="AIza... or Google AI Studio key"
+                placeholder="Paste Google AI Studio key"
                 autoComplete="off"
                 spellCheck={false}
-                className="w-full rounded-md border border-zinc-200 bg-white py-2 pl-3 pr-9 font-mono text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-100"
+                className="h-10 w-full rounded-lg border bench-hairline-strong bg-[#232325] pl-3 pr-10 font-mono text-xs text-[#ededed] placeholder:text-[#85858b] transition-colors duration-150 ease-bench focus:border-[#ededed]/30 focus:outline-none"
               />
               <button
                 type="button"
                 onClick={() => setShowKey((prev) => !prev)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700"
+                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-[#85858b] transition-colors duration-150 ease-bench hover:text-[#ededed]"
                 aria-label={showKey ? "Hide API key" : "Show API key"}
               >
-                {showKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                {showKey ? (
+                  <EyeOff className="h-4 w-4" strokeWidth={1.5} />
+                ) : (
+                  <Eye className="h-4 w-4" strokeWidth={1.5} />
+                )}
               </button>
             </div>
           </div>
 
-          <div className="flex items-start gap-2.5 rounded-md border border-emerald-200/80 bg-emerald-50/50 p-3 text-xs text-emerald-900">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+          <div className="flex items-start gap-3 rounded-xl border bench-hairline bg-[#141415] p-4">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#a1a1a6]" strokeWidth={1.5} />
             <div className="space-y-1">
-              <p className="font-medium">Memory-Only Key Handling</p>
-              <p className="leading-relaxed text-emerald-800/90">
-                Your key is stored strictly in React component memory and sent via the{" "}
-                <code className="rounded bg-emerald-100/80 px-1 py-0.5 font-mono text-[11px]">
+              <p className="text-xs font-medium text-[#ededed]">Memory-only storage</p>
+              <p className="text-xs leading-5 text-[#a1a1a6]">
+                Held strictly in React component state and forwarded via the{" "}
+                <code className="rounded bg-[#232325] px-1.5 py-0.5 font-mono text-[11px] text-[#ededed]">
                   X-Gemini-Api-Key
                 </code>{" "}
-                request header. It is never saved to <code className="font-mono">localStorage</code>,
-                cookies, logs, or PostgreSQL, and clears automatically on page reload.
+                header. Never written to localStorage, cookies, server logs, or PostgreSQL, and
+                cleared automatically on reload.
               </p>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center justify-between border-t border-zinc-200 px-5 py-3.5">
+        <div className="flex items-center justify-between border-t bench-hairline px-6 py-4">
           <button
             type="button"
             disabled={!hasSavedKey && !draft}
@@ -121,17 +121,17 @@ export function ByokDrawer({ isOpen, apiKey, onSaveKey, onClose }: ByokDrawerPro
               setDraft("");
               onSaveKey("");
             }}
-            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-600 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex h-9 items-center gap-2 rounded-lg border bench-hairline bg-transparent px-3 text-xs font-medium text-[#a1a1a6] transition-colors duration-150 ease-bench hover:bg-[#232325] hover:text-[#ededed] disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <Trash2 className="h-3.5 w-3.5" />
-            Clear Key
+            <Trash2 className="h-4 w-4" strokeWidth={1.5} />
+            Clear key
           </button>
 
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+              className="h-9 rounded-lg border bench-hairline-strong bg-[#232325] px-4 text-xs font-medium text-[#ededed] transition-colors duration-150 ease-bench hover:bg-[#2c2c2f]"
             >
               Close
             </button>
@@ -141,9 +141,9 @@ export function ByokDrawer({ isOpen, apiKey, onSaveKey, onClose }: ByokDrawerPro
                 onSaveKey(draft.trim());
                 onClose();
               }}
-              className="rounded-md bg-zinc-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800"
+              className="h-9 rounded-lg bg-[#ededed] px-4 text-xs font-medium text-[#141415] transition-[background-color,transform] duration-150 ease-bench hover:bg-white active:scale-[0.98]"
             >
-              Apply in Memory
+              Apply key
             </button>
           </div>
         </div>

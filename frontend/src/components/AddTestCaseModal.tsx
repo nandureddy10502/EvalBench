@@ -45,7 +45,7 @@ export function AddTestCaseModal({
     setError(null);
 
     if (!name.trim() || !inputText.trim() || !rubric.trim()) {
-      setError("Name, User Input, and Grading Rubric are required.");
+      setError("Name, user input, and grading rubric are required");
       return;
     }
 
@@ -72,7 +72,7 @@ export function AddTestCaseModal({
       setMaxLatencyMs(15000);
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save test case.");
+      setError(err instanceof Error ? err.message : "Failed to save test case");
     } finally {
       setSubmitting(false);
     }
@@ -80,158 +80,150 @@ export function AddTestCaseModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/40 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-case-title"
     >
-      <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-lg border border-zinc-200 bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-3.5">
+      <div className="animate-bench-enter max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border bench-hairline bg-[#19191b]">
+        <div className="flex items-center justify-between border-b bench-hairline px-6 py-4">
           <div>
-            <h3 id="add-case-title" className="text-sm font-semibold text-zinc-950">
-              Add Custom Test Case
+            <h3 id="add-case-title" className="text-sm font-medium text-[#ededed]">
+              Add test case
             </h3>
-            <p className="text-xs text-zinc-500">Appends to {suiteName}</p>
+            <p className="mt-1 text-xs text-[#85858b]">{suiteName}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-[#85858b] transition-colors duration-150 ease-bench hover:bg-[#232325] hover:text-[#ededed]"
             aria-label="Close modal"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" strokeWidth={1.5} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 p-5">
-          <div>
-            <label className="mb-1 block text-xs font-medium text-zinc-700">
-              Test Case Name *
-            </label>
+        <form onSubmit={handleSubmit} className="space-y-4 p-6">
+          <div className="space-y-2">
+            <label className="block text-xs font-medium text-[#a1a1a6]">Case name</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g., Damaged Item Within 30 Days"
-              className="w-full rounded-md border border-zinc-200 px-3 py-1.5 text-xs text-zinc-900 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-100"
+              placeholder="Damaged item within 30 days"
+              className="h-9 w-full rounded-lg border bench-hairline-strong bg-[#232325] px-3 text-xs text-[#ededed] placeholder:text-[#85858b] focus:border-[#ededed]/30 focus:outline-none"
             />
           </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-medium text-zinc-700">
-              User Input *
-            </label>
+          <div className="space-y-2">
+            <label className="block text-xs font-medium text-[#a1a1a6]">User input</label>
             <textarea
               rows={3}
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
-              placeholder="Enter the exact prompt/message sent to the model under test..."
-              className="w-full rounded-md border border-zinc-200 bg-zinc-50/70 p-2.5 font-mono text-xs text-zinc-900 focus:bg-white focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-100"
+              placeholder="Exact user message sent to the prompt under test"
+              className="w-full rounded-lg border bench-hairline-strong bg-[#232325] p-3 font-mono text-xs leading-5 text-[#ededed] placeholder:text-[#85858b] focus:border-[#ededed]/30 focus:outline-none"
             />
           </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-medium text-zinc-700">
-              LLM-as-a-Judge Rubric *
+          <div className="space-y-2">
+            <label className="block text-xs font-medium text-[#a1a1a6]">
+              Judge grading rubric
             </label>
             <textarea
               rows={2}
               value={rubric}
               onChange={(e) => setRubric(e.target.value)}
-              placeholder="Describe what a passing (score >= 4/5) output must accomplish..."
-              className="w-full rounded-md border border-zinc-200 px-3 py-2 text-xs text-zinc-900 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-100"
+              placeholder="Criteria for a passing score (4 or 5 out of 5)"
+              className="w-full rounded-lg border bench-hairline-strong bg-[#232325] p-3 text-xs leading-5 text-[#ededed] placeholder:text-[#85858b] focus:border-[#ededed]/30 focus:outline-none"
             />
           </div>
 
-          <div className="rounded-md border border-zinc-200 bg-zinc-50/60 p-3.5">
-            <p className="mb-3 text-xs font-semibold text-zinc-800">
-              Deterministic Assertions
-            </p>
+          <div className="space-y-4 rounded-xl border bench-hairline bg-[#141415] p-4">
+            <p className="text-xs font-medium text-[#ededed]">Deterministic assertions</p>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <label className="flex items-center gap-2 text-xs text-zinc-700">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <label className="flex h-9 items-center gap-2 text-xs text-[#a1a1a6]">
                 <input
                   type="checkbox"
                   checked={requireJson}
                   onChange={(e) => setRequireJson(e.target.checked)}
-                  className="h-3.5 w-3.5 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-400"
+                  className="h-4 w-4 rounded border-[#85858b] bg-[#232325] accent-[#ededed]"
                 />
                 Require valid raw JSON
               </label>
 
-              <div>
-                <label className="mb-1 block text-[11px] font-medium text-zinc-600">
-                  Max Latency (ms)
-                </label>
+              <div className="space-y-1">
+                <label className="block text-xs text-[#85858b]">Max latency (ms)</label>
                 <input
                   type="number"
                   min={100}
                   step={500}
                   value={maxLatencyMs}
                   onChange={(e) => setMaxLatencyMs(Number(e.target.value))}
-                  className="w-full rounded-md border border-zinc-200 bg-white px-2.5 py-1 font-mono text-xs text-zinc-900"
+                  className="h-9 w-full rounded-lg border bench-hairline-strong bg-[#232325] px-3 font-mono text-xs tabular-nums text-[#ededed] focus:border-[#ededed]/30 focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="mt-3">
-              <label className="mb-1 block text-[11px] font-medium text-zinc-600">
-                Required JSON Keys (comma-separated)
+            <div className="space-y-1">
+              <label className="block text-xs text-[#85858b]">
+                Required JSON keys (comma-separated)
               </label>
               <input
                 type="text"
                 value={requiredKeysText}
                 onChange={(e) => setRequiredKeysText(e.target.value)}
                 placeholder="decision, order_id, reason"
-                className="w-full rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 font-mono text-xs text-zinc-900"
+                className="h-9 w-full rounded-lg border bench-hairline-strong bg-[#232325] px-3 font-mono text-xs text-[#ededed] placeholder:text-[#85858b] focus:border-[#ededed]/30 focus:outline-none"
               />
             </div>
 
-            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <label className="mb-1 block text-[11px] font-medium text-zinc-600">
-                  Must-Match Regex (1 per line)
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-1">
+                <label className="block text-xs text-[#85858b]">
+                  Must-match regex (one per line)
                 </label>
                 <textarea
                   rows={2}
                   value={mustMatchText}
                   onChange={(e) => setMustMatchText(e.target.value)}
                   placeholder={'ORD-4242\n"decision"\\s*:\\s*"approved"'}
-                  className="w-full rounded-md border border-zinc-200 bg-white p-2 font-mono text-xs text-zinc-900"
+                  className="w-full rounded-lg border bench-hairline-strong bg-[#232325] p-2 font-mono text-xs text-[#ededed] placeholder:text-[#85858b] focus:border-[#ededed]/30 focus:outline-none"
                 />
               </div>
 
-              <div>
-                <label className="mb-1 block text-[11px] font-medium text-zinc-600">
-                  Blocklist Regex (1 per line)
+              <div className="space-y-1">
+                <label className="block text-xs text-[#85858b]">
+                  Blocklist regex (one per line)
                 </label>
                 <textarea
                   rows={2}
                   value={mustNotMatchText}
                   onChange={(e) => setMustNotMatchText(e.target.value)}
-                  className="w-full rounded-md border border-zinc-200 bg-white p-2 font-mono text-xs text-zinc-900"
+                  className="w-full rounded-lg border bench-hairline-strong bg-[#232325] p-2 font-mono text-xs text-[#ededed] focus:border-[#ededed]/30 focus:outline-none"
                 />
               </div>
             </div>
           </div>
 
-          {error && <p className="text-xs font-medium text-red-600">{error}</p>}
+          {error && <p className="text-xs text-[#e5484d]">{error}</p>}
 
-          <div className="flex items-center justify-end gap-2 border-t border-zinc-200 pt-3">
+          <div className="flex items-center justify-end gap-2 border-t bench-hairline pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+              className="h-9 rounded-lg border bench-hairline-strong bg-[#232325] px-4 text-xs font-medium text-[#ededed] transition-colors duration-150 ease-bench hover:bg-[#2c2c2f]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-1.5 rounded-md bg-zinc-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800 disabled:opacity-50"
+              className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#ededed] px-4 text-xs font-medium text-[#141415] transition-[background-color,transform] duration-150 ease-bench hover:bg-white active:scale-[0.98] disabled:opacity-50"
             >
-              {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              Save Test Case
+              {submitting && <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.5} />}
+              Save case
             </button>
           </div>
         </form>

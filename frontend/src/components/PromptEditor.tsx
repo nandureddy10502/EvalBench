@@ -1,4 +1,5 @@
-import { AlertTriangle, KeyRound, Play, Plus, RotateCcw, Sparkles, Square } from "lucide-react";
+import type { KeyboardEvent } from "react";
+import { AlertCircle, KeyRound, Play, Square } from "lucide-react";
 
 const MODEL_OPTIONS = [
   "gemini-3.5-flash-lite",
@@ -8,7 +9,6 @@ const MODEL_OPTIONS = [
 ];
 
 interface PromptEditorProps {
-  suiteDescription: string;
   promptText: string;
   onPromptChange: (value: string) => void;
   runLabel: string;
@@ -17,7 +17,6 @@ interface PromptEditorProps {
   onModelChange: (value: string) => void;
   onLoadV1: () => void;
   onLoadV2: () => void;
-  onOpenAddCase: () => void;
   onRunEvaluation: () => void;
   onCancelRun: () => void;
   isStreaming: boolean;
@@ -26,11 +25,10 @@ interface PromptEditorProps {
   runError: { message: string; isRateLimit: boolean } | null;
   onOpenByok: () => void;
   hasByokKey: boolean;
-  testCaseCount: number;
+  activePreset: "v1" | "v2" | "custom";
 }
 
 export function PromptEditor({
-  suiteDescription,
   promptText,
   onPromptChange,
   runLabel,
@@ -39,7 +37,6 @@ export function PromptEditor({
   onModelChange,
   onLoadV1,
   onLoadV2,
-  onOpenAddCase,
   onRunEvaluation,
   onCancelRun,
   isStreaming,
@@ -48,170 +45,171 @@ export function PromptEditor({
   runError,
   onOpenByok,
   hasByokKey,
-  testCaseCount,
+  activePreset,
 }: PromptEditorProps) {
+  const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && !isStreaming && isEngineReady) {
+      e.preventDefault();
+      onRunEvaluation();
+    }
+  };
+
   return (
-    <section className="rounded-lg border border-zinc-200 bg-white">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 px-4 py-3">
-        <div>
-          <h2 className="text-sm font-semibold text-zinc-950">Prompt Workbench</h2>
-          <p className="mt-0.5 text-xs text-zinc-500">{suiteDescription}</p>
+    <section className="flex flex-col rounded-2xl border bench-hairline bg-[#19191b] p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <h2 className="text-sm font-medium text-[#ededed]">System prompt</h2>
+          <span className="font-mono text-xs tabular-nums text-[#85858b]">
+            {promptText.length.toLocaleString()} chars
+          </span>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+
+        <div className="flex items-center gap-2">
           <button
             type="button"
             disabled={isStreaming}
             onClick={onLoadV1}
-            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
+            className={`h-8 rounded-lg border px-3 text-xs font-medium transition-colors duration-150 ease-bench active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 ${
+              activePreset === "v1"
+                ? "bench-active-row bench-hairline-strong text-[#ededed]"
+                : "bench-hairline bg-transparent text-[#a1a1a6] hover:bg-[#232325] hover:text-[#ededed]"
+            }`}
           >
-            <RotateCcw className="h-3.5 w-3.5 text-zinc-500" />
             Load Prompt v1
           </button>
           <button
             type="button"
             disabled={isStreaming}
             onClick={onLoadV2}
-            className="inline-flex items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-800 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50"
+            className={`inline-flex h-8 items-center gap-2 rounded-lg border px-3 text-xs font-medium transition-colors duration-150 ease-bench active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 ${
+              activePreset === "v2"
+                ? "bench-active-row bench-hairline-strong text-[#ededed]"
+                : "bench-hairline bg-[#232325]/60 text-[#ededed] hover:bg-[#232325]"
+            }`}
           >
-            <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#4cc38a]" />
             Load Improved Prompt v2
-          </button>
-          <button
-            type="button"
-            disabled={isStreaming}
-            onClick={onOpenAddCase}
-            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Plus className="h-3.5 w-3.5 text-zinc-500" />
-            Add Test Case
           </button>
         </div>
       </div>
 
-      <div className="p-4">
-        <div className="mb-1.5 flex items-center justify-between">
-          <label
-            htmlFor="system-prompt-input"
-            className="text-xs font-medium text-zinc-700"
-          >
-            System Prompt Under Test
-          </label>
-          <span className="font-mono text-[11px] text-zinc-400">
-            {promptText.length} chars · {testCaseCount} test cases
-          </span>
-        </div>
-
+      <div className="mt-4">
+        <label htmlFor="system-prompt-input" className="sr-only">
+          System prompt
+        </label>
         <textarea
           id="system-prompt-input"
           rows={7}
           value={promptText}
           disabled={isStreaming}
+          onKeyDown={handleKeyDown}
           onChange={(e) => onPromptChange(e.target.value)}
-          placeholder="Enter your system prompt instructions..."
-          className={`w-full resize-y rounded-md border bg-zinc-50/70 p-3 font-mono text-[13px] leading-relaxed text-zinc-900 placeholder:text-zinc-400 focus:bg-white focus:outline-none focus:ring-2 ${
+          placeholder="Write system instructions for the model under test"
+          className={`w-full resize-y rounded-lg border bg-[#141415] p-4 font-mono text-[13px] leading-6 text-[#ededed] placeholder:text-[#85858b] transition-colors duration-150 ease-bench focus:outline-none ${
             validationError
-              ? "border-red-300 focus:border-red-400 focus:ring-red-100"
-              : "border-zinc-200 focus:border-zinc-400 focus:ring-zinc-100"
+              ? "border-[#e5484d]/60 focus:border-[#e5484d]"
+              : "bench-hairline focus:border-[#ededed]/25"
           } disabled:cursor-not-allowed disabled:opacity-60`}
         />
-
         {validationError && (
-          <p className="mt-1.5 text-xs font-medium text-red-600">{validationError}</p>
+          <p className="mt-2 text-xs text-[#e5484d]">{validationError}</p>
         )}
+      </div>
 
-        <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="run-label-input"
-                className="mb-1 block text-xs font-medium text-zinc-700"
-              >
-                Run Label
-              </label>
-              <input
-                id="run-label-input"
-                type="text"
-                value={runLabel}
-                disabled={isStreaming}
-                onChange={(e) => onRunLabelChange(e.target.value)}
-                placeholder="e.g., Improved Prompt v2"
-                className="w-full rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-100 disabled:opacity-60"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="model-select"
-                className="mb-1 block text-xs font-medium text-zinc-700"
-              >
-                Gemini Model
-              </label>
-              <select
-                id="model-select"
-                value={modelName}
-                disabled={isStreaming}
-                onChange={(e) => onModelChange(e.target.value)}
-                className="w-full rounded-md border border-zinc-200 bg-white px-3 py-1.5 font-mono text-xs text-zinc-900 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-100 disabled:opacity-60"
-              >
-                {MODEL_OPTIONS.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </select>
-            </div>
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="space-y-1">
+            <label htmlFor="run-label-input" className="block text-xs text-[#85858b]">
+              Run label
+            </label>
+            <input
+              id="run-label-input"
+              type="text"
+              value={runLabel}
+              disabled={isStreaming}
+              onChange={(e) => onRunLabelChange(e.target.value)}
+              placeholder="Improved Prompt v2"
+              className="h-9 w-full rounded-lg border bench-hairline-strong bg-[#232325] px-3 text-xs text-[#ededed] placeholder:text-[#85858b] transition-colors duration-150 ease-bench focus:border-[#ededed]/30 focus:outline-none disabled:opacity-50"
+            />
           </div>
 
-          <div className="flex items-center gap-2">
-            {isStreaming ? (
-              <button
-                type="button"
-                onClick={onCancelRun}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-red-200 bg-red-50 px-4 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100 sm:w-auto"
-              >
-                <Square className="h-3.5 w-3.5 fill-current" />
-                Stop Run
-              </button>
-            ) : (
-              <button
-                type="button"
-                disabled={!isEngineReady}
-                onClick={onRunEvaluation}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-zinc-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
-              >
-                <Play className="h-3.5 w-3.5 fill-current" />
-                Run Evaluation
-              </button>
-            )}
+          <div className="space-y-1">
+            <label htmlFor="model-select" className="block text-xs text-[#85858b]">
+              Model
+            </label>
+            <select
+              id="model-select"
+              value={modelName}
+              disabled={isStreaming}
+              onChange={(e) => onModelChange(e.target.value)}
+              className="h-9 w-full rounded-lg border bench-hairline-strong bg-[#232325] px-3 font-mono text-xs text-[#ededed] transition-colors duration-150 ease-bench focus:border-[#ededed]/30 focus:outline-none disabled:opacity-50"
+            >
+              {MODEL_OPTIONS.map((m) => (
+                <option key={m} value={m} className="bg-[#19191b] text-[#ededed]">
+                  {m}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
-        {runError && (
-          <div
-            role="alert"
-            className={`mt-3 flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2.5 text-xs ${
-              runError.isRateLimit
-                ? "border-amber-200 bg-amber-50 text-amber-900"
-                : "border-red-200 bg-red-50 text-red-800"
-            }`}
-          >
-            <div className="flex items-start gap-2">
-              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              <span>{runError.message}</span>
-            </div>
-            {runError.isRateLimit && !hasByokKey && (
-              <button
-                type="button"
-                onClick={onOpenByok}
-                className="inline-flex items-center gap-1 rounded border border-amber-300 bg-white px-2.5 py-1 text-xs font-medium text-amber-900 transition hover:bg-amber-100"
-              >
-                <KeyRound className="h-3 w-3" />
-                Use Own Gemini Key
-              </button>
-            )}
-          </div>
-        )}
+        <div className="flex items-center gap-2">
+          {isStreaming ? (
+            <button
+              type="button"
+              onClick={onCancelRun}
+              className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-[#e5484d]/30 bg-[#e5484d]/10 px-4 text-xs font-medium text-[#e5484d] transition-colors duration-150 ease-bench hover:bg-[#e5484d]/20 active:scale-[0.98] sm:w-auto"
+            >
+              <Square className="h-4 w-4" strokeWidth={1.5} />
+              Stop run
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={!isEngineReady}
+              onClick={onRunEvaluation}
+              className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-[#ededed] px-4 text-xs font-medium text-[#141415] shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] transition-[background-color,transform] duration-150 ease-bench hover:bg-white active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+            >
+              <Play className="h-4 w-4" strokeWidth={1.75} />
+              <span>Run evaluation</span>
+              <kbd className="hidden rounded border border-[#141415]/15 bg-[#141415]/10 px-1.5 py-0.5 font-mono text-[10px] leading-none text-[#141415]/70 sm:inline-block">
+                ⌘↵
+              </kbd>
+            </button>
+          )}
+        </div>
       </div>
+
+      {runError && (
+        <div
+          role="alert"
+          className={`mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3 text-xs ${
+            runError.isRateLimit
+              ? "border-[#e5a93c]/30 bg-[#e5a93c]/10 text-[#ededed]"
+              : "border-[#e5484d]/30 bg-[#e5484d]/10 text-[#ededed]"
+          }`}
+        >
+          <div className="flex items-center gap-2">
+            <AlertCircle
+              className={`h-4 w-4 shrink-0 ${
+                runError.isRateLimit ? "text-[#e5a93c]" : "text-[#e5484d]"
+              }`}
+              strokeWidth={1.5}
+            />
+            <span className="text-[#ededed]">{runError.message}</span>
+          </div>
+          {runError.isRateLimit && !hasByokKey && (
+            <button
+              type="button"
+              onClick={onOpenByok}
+              className="inline-flex h-8 items-center gap-2 rounded-lg border bench-hairline-strong bg-[#232325] px-3 text-xs font-medium text-[#ededed] transition-colors duration-150 ease-bench hover:bg-[#2c2c2f]"
+            >
+              <KeyRound className="h-4 w-4 text-[#a1a1a6]" strokeWidth={1.5} />
+              Add Gemini key
+            </button>
+          )}
+        </div>
+      )}
     </section>
   );
 }
